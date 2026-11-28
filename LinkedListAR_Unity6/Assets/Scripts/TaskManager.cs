@@ -10,6 +10,12 @@ using System.Runtime.CompilerServices;
 // The goal: students remove node 20 from the list 10 -> 20 -> 30.
 public class TaskManager : MonoBehaviour
 {
+    // Where the text floats. Leave "viewer" empty on the tablet to use Camera.main;
+    // on the headset, set it to Head so the text is centered between the eyes.
+    [SerializeField] Transform viewer;
+    [SerializeField] float textDistance = 0.4f;
+    [SerializeField] float textHeight = 0.1f;
+
     [SerializeField] TextMeshPro instructionText;
     [SerializeField] TrackedImageInfo trackedImageInfo;
     [SerializeField] ArrowManager arrowManager;
@@ -176,24 +182,22 @@ public class TaskManager : MonoBehaviour
         UpdateNodeColors();
     }
 
-    // Keeps the instruction text floating in front of the camera and
-    // facing the student, like a heads-up display, instead of being
-    // stuck to one card.
     void LateUpdate()
     {
-        if (Camera.main != null)
+        // Use the assigned viewer (headset Head) if set, otherwise the main camera (tablet).
+        Transform view = viewer != null ? viewer
+                       : (Camera.main != null ? Camera.main.transform : null);
+        if (view == null) return;
+
+        instructionText.transform.position = view.position +
+            view.forward * textDistance +
+            Vector3.up * textHeight;
+
+        Vector3 directionToCamera = view.position - instructionText.transform.position;
+        directionToCamera.y = 0;
+        if (directionToCamera != Vector3.zero)
         {
-            instructionText.transform.position = Camera.main.transform.position +
-                Camera.main.transform.forward * 0.4f +
-                Vector3.up * 0.1f;
-            Vector3 directionToCamera = Camera.main.transform.position -
-                instructionText.transform.position;
-            directionToCamera.y = 0;
-            if (directionToCamera != Vector3.zero)
-            {
-                instructionText.transform.rotation =
-                    Quaternion.LookRotation(-directionToCamera);
-            }
+            instructionText.transform.rotation = Quaternion.LookRotation(-directionToCamera);
         }
     }
 
