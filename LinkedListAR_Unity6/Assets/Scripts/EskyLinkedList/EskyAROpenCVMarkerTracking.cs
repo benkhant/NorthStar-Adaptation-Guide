@@ -33,8 +33,12 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
     private Dictionary<int, GameObject> spawnedMarkers = new Dictionary<int, GameObject>();
     private Dictionary<int, GameObject> prefabLookup;
 
-    private Dictionary<int, int> missedFrames = new Dictionary<int, int>();
-    private const int maxMissedFrames = 3;
+    //private Dictionary<int, int> missedFrames = new Dictionary<int, int>();
+    //private const int maxMissedFrames = 3;
+
+    // When each marker was last detected, and how long it may go unseen before hiding.
+    private Dictionary<int, float> lastSeenTime = new Dictionary<int, float>();
+    [SerializeField] private float hideDelay = 0.5f;   // seconds
 
     [Header("Debug Display")]
     [SerializeField] private UnityEngine.UI.RawImage cameraPreviewImage;
@@ -52,6 +56,7 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
 
     [SerializeField] private float smoothingSpeed = 15f;
     [SerializeField] private bool verboseLogs = false;
+    [SerializeField] private Transform cameraMount;   // T265 lens on the headset; child of Head
 
     static bool IsFinite(Vector3 v) =>
         float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
@@ -146,7 +151,12 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
         intrinsicsReady = true;
     }
 
-    private Pose GetActiveCameraPose() => new Pose(arCameraTransform.position, arCameraTransform.rotation);
+    private Pose GetActiveCameraPose()
+    {
+        // Marker poses are measured from the T265 lens, so use the mount if one is set.
+        Transform t = cameraMount != null ? cameraMount : arCameraTransform;
+        return new Pose(t.position, t.rotation);
+    }
 
     private void OnImageReceived(ImageData d)
     {
@@ -293,9 +303,9 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
             //if (!IsFinite(targetRot)) continue;
 
             // Face the node toward the viewer instead of copying the card's tilt.
-            Vector3 viewDir = targetPos - cameraPose.position;
+            Vector3 viewDir = targetPos - arCameraTransform.position;
             if (viewDir.sqrMagnitude < 1e-6f) continue;
-            Quaternion targetRot = Quaternion.LookRotation(viewDir, cameraPose.rotation * Vector3.up);
+            Quaternion targetRot = Quaternion.LookRotation(viewDir, arCameraTransform.rotation * Vector3.up);
             if (!IsFinite(targetRot)) continue;
 
             bool justSpawned = false;
@@ -325,15 +335,27 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
 
         foreach (var kvp in spawnedMarkers)
         {
+            //if (seenThisFrame.Contains(kvp.Key))
+            //{
+            //    missedFrames[kvp.Key] = 0;
+            //} else if (kvp.Value != null) {
+            //    if (!missedFrames.ContainsKey(kvp.Key)) missedFrames[kvp.Key] = 0;
+            //    missedFrames[kvp.Key]++;
+            //    if (missedFrames[kvp.Key] > maxMissedFrames)
+            //    {
+            //        kvp.Value.SetActive(false);
+            //    }
+            //}
             if (seenThisFrame.Contains(kvp.Key))
             {
-                missedFrames[kvp.Key] = 0;
-            } else if (kvp.Value != null) {
-                if (!missedFrames.ContainsKey(kvp.Key)) missedFrames[kvp.Key] = 0;
-                missedFrames[kvp.Key]++;
-                if (missedFrames[kvp.Key] > maxMissedFrames)
+                lastSeenTime[kvp.Key] = Time.time;          // seen now: remember when
+            }
+            else if (kvp.Value != null)
+            {
+                if (!lastSeenTime.ContainsKey(kvp.Key)) lastSeenTime[kvp.Key] = Time.time;
+                if (Time.time - lastSeenTime[kvp.Key] > hideDelay)
                 {
-                    kvp.Value.SetActive(false);
+                    kvp.Value.SetActive(false);             // unseen too long: hide
                 }
             }
         }

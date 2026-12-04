@@ -10,6 +10,12 @@ using System.Runtime.CompilerServices;
 // The goal: students remove node 20 from the list 10 -> 20 -> 30.
 public class TaskManager : MonoBehaviour
 {
+    // Where the text floats. Leave "viewer" empty on the tablet to use Camera.main;
+    // on the headset, set it to Head so the text is centered between the eyes.
+    [SerializeField] Transform viewer;
+    [SerializeField] float textDistance = 0.4f;
+    [SerializeField] float textHeight = 0.1f;
+
     [SerializeField] TextMeshPro instructionText;
     [SerializeField] TrackedImageInfo trackedImageInfo;
     [SerializeField] ArrowManager arrowManager;
@@ -25,6 +31,15 @@ public class TaskManager : MonoBehaviour
     // seconds before calling the deletion "done".
     private float deletionTimer = 0f;
     private bool countingDown = false;
+
+    // Becomes true once all 3 node cards have been seen together.
+    // After that, a node leaving the view does not restart the activity.
+    private bool allNodesPlaced = false;
+
+    // Each starting link is remembered once made, so looking away
+    // from a finished link does not undo the student's progress.
+    private bool link10Made = false;   // tail_10 -> head_20
+    private bool link20Made = false;   // tail_20 -> head_30
 
     // How close a tail and head need to be (in Unity units) to count
     // as "connected". Found this number by testing on the tablet.
@@ -102,9 +117,10 @@ public class TaskManager : MonoBehaviour
         }
 
         int visibleNodes = CountVisible(spawnedNodes);
+        if (visibleNodes == 3) allNodesPlaced = true;
 
         // Not all 3 node cards are on the table yet — keep waiting.
-        if (visibleNodes < 3)
+        if (!allNodesPlaced)
         {
             currentState = TaskState.PlacingNodes;
             instructionText.text = "Place all 3 node cards on the table\n"
@@ -112,6 +128,9 @@ public class TaskManager : MonoBehaviour
             UpdateNodeColors();
             return;
         }
+
+        if (IsTailCorrectlyConnected("tail_10", "head_20")) link10Made = true;
+        if (IsTailCorrectlyConnected("tail_20", "head_30")) link20Made = true;
 
         // This is the actual "delete the node" moment — the student
         // moved tail_10 onto head_30, skipping node_20 entirely. We
@@ -139,7 +158,7 @@ public class TaskManager : MonoBehaviour
         // Both starting connections are made — let the student know
         // the list is built correctly before asking them to delete
         // anything.
-        if (IsLinkageCorrect(correctBefore))
+        if (link10Made && link20Made)
         {
             currentState = TaskState.ShowingStartList;
             instructionText.text = "The list is: 10 -> 20 -> 30\nTask: Remove node 20\nMove tail_10 to head_30 to redirect the pointer";
@@ -150,8 +169,10 @@ public class TaskManager : MonoBehaviour
         // Only one of the two connections is made so far — tell the
         // student exactly which one is still missing instead of
         // repeating the full instructions.
-        bool tail10Connected = IsTailCorrectlyConnected("tail_10", "head_20");
-        bool tail20Connected = IsTailCorrectlyConnected("tail_20", "head_30");
+        //bool tail10Connected = IsTailCorrectlyConnected("tail_10", "head_20");
+        //bool tail20Connected = IsTailCorrectlyConnected("tail_20", "head_30");
+        bool tail10Connected = link10Made;
+        bool tail20Connected = link20Made;
 
         if (tail10Connected && !tail20Connected)
         {
@@ -176,24 +197,22 @@ public class TaskManager : MonoBehaviour
         UpdateNodeColors();
     }
 
-    // Keeps the instruction text floating in front of the camera and
-    // facing the student, like a heads-up display, instead of being
-    // stuck to one card.
     void LateUpdate()
     {
-        if (Camera.main != null)
+        // Use the assigned viewer (headset Head) if set, otherwise the main camera (tablet).
+        Transform view = viewer != null ? viewer
+                       : (Camera.main != null ? Camera.main.transform : null);
+        if (view == null) return;
+
+        instructionText.transform.position = view.position +
+            view.forward * textDistance +
+            Vector3.up * textHeight;
+
+        Vector3 directionToCamera = view.position - instructionText.transform.position;
+        directionToCamera.y = 0;
+        if (directionToCamera != Vector3.zero)
         {
-            instructionText.transform.position = Camera.main.transform.position +
-                Camera.main.transform.forward * 0.4f +
-                Vector3.up * 0.1f;
-            Vector3 directionToCamera = Camera.main.transform.position -
-                instructionText.transform.position;
-            directionToCamera.y = 0;
-            if (directionToCamera != Vector3.zero)
-            {
-                instructionText.transform.rotation =
-                    Quaternion.LookRotation(-directionToCamera);
-            }
+            instructionText.transform.rotation = Quaternion.LookRotation(-directionToCamera);
         }
     }
 

@@ -135,6 +135,10 @@ PrefabInstance:
       propertyPath: ModelPool.Array.data[0].IsRightToBeSpawned
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1902806405939539684, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.05
+      objectReference: {fileID: 0}
     - target: {fileID: 2487037697752038257, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -187,9 +191,20 @@ PrefabInstance:
       propertyPath: m_Name
       value: ARCameraRig
       objectReference: {fileID: 0}
+    - target: {fileID: 5953212921683750192, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6912596835790895879, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6718190458253503926, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1724445721}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1794768679032787805, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
       insertIndex: -1
@@ -612,6 +627,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b3d884fec70ccb42ae5700453d11206, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  viewer: {fileID: 258586592}
+  textDistance: 1
+  textHeight: 0.1
   instructionText: {fileID: 1914575133}
   trackedImageInfo: {fileID: 0}
   arrowManager: {fileID: 1309315820}
@@ -832,12 +850,15 @@ MonoBehaviour:
     prefab: {fileID: 0}
   taskManager: {fileID: 1276661436}
   arrowManager: {fileID: 1309315820}
+  hideDelay: 0.5
   cameraPreviewImage: {fileID: 1886403928}
   markerSize: 0.05
   gridSize: 0.045
   marginSize: 0.009
   showDebugInfo: 1
-  smoothingSpeed: 15
+  smoothingSpeed: 10
+  verboseLogs: 0
+  cameraMount: {fileID: 1724445721}
 --- !u!20 &1721389045 stripped
 Camera:
   m_CorrespondingSourceObject: {fileID: 535847617788999898, guid: 25c64504c8f2de54a9af6df51f63fc53, type: 3}
@@ -892,6 +913,37 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &1724445720
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1724445721}
+  m_Layer: 0
+  m_Name: T265Mount
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1724445721
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1724445720}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.24684007, y: -0.29045945, z: -0.07782836, w: 0.9212199}
+  m_LocalPosition: {x: -0.032, y: 0.07, z: 0.04}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 258586592}
+  m_LocalEulerAnglesHint: {x: -30, y: -35, z: 0}
 --- !u!1 &1854400551
 GameObject:
   m_ObjectHideFlags: 0
@@ -1400,7 +1452,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1914575132}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 1}
   m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1408,7 +1460,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -0.05}
   m_SizeDelta: {x: 20, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1660057539 &9223372036854775807
