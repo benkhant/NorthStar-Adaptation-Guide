@@ -33,8 +33,12 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
     private Dictionary<int, GameObject> spawnedMarkers = new Dictionary<int, GameObject>();
     private Dictionary<int, GameObject> prefabLookup;
 
-    private Dictionary<int, int> missedFrames = new Dictionary<int, int>();
-    private const int maxMissedFrames = 3;
+    //private Dictionary<int, int> missedFrames = new Dictionary<int, int>();
+    //private const int maxMissedFrames = 3;
+
+    // When each marker was last detected, and how long it may go unseen before hiding.
+    private Dictionary<int, float> lastSeenTime = new Dictionary<int, float>();
+    [SerializeField] private float hideDelay = 0.5f;   // seconds
 
     [Header("Debug Display")]
     [SerializeField] private UnityEngine.UI.RawImage cameraPreviewImage;
@@ -331,15 +335,27 @@ public class EskyAROpenCVMarkerTracking : MonoBehaviour
 
         foreach (var kvp in spawnedMarkers)
         {
+            //if (seenThisFrame.Contains(kvp.Key))
+            //{
+            //    missedFrames[kvp.Key] = 0;
+            //} else if (kvp.Value != null) {
+            //    if (!missedFrames.ContainsKey(kvp.Key)) missedFrames[kvp.Key] = 0;
+            //    missedFrames[kvp.Key]++;
+            //    if (missedFrames[kvp.Key] > maxMissedFrames)
+            //    {
+            //        kvp.Value.SetActive(false);
+            //    }
+            //}
             if (seenThisFrame.Contains(kvp.Key))
             {
-                missedFrames[kvp.Key] = 0;
-            } else if (kvp.Value != null) {
-                if (!missedFrames.ContainsKey(kvp.Key)) missedFrames[kvp.Key] = 0;
-                missedFrames[kvp.Key]++;
-                if (missedFrames[kvp.Key] > maxMissedFrames)
+                lastSeenTime[kvp.Key] = Time.time;          // seen now: remember when
+            }
+            else if (kvp.Value != null)
+            {
+                if (!lastSeenTime.ContainsKey(kvp.Key)) lastSeenTime[kvp.Key] = Time.time;
+                if (Time.time - lastSeenTime[kvp.Key] > hideDelay)
                 {
-                    kvp.Value.SetActive(false);
+                    kvp.Value.SetActive(false);             // unseen too long: hide
                 }
             }
         }

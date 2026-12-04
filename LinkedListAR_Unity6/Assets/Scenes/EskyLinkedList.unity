@@ -850,12 +850,13 @@ MonoBehaviour:
     prefab: {fileID: 0}
   taskManager: {fileID: 1276661436}
   arrowManager: {fileID: 1309315820}
+  hideDelay: 0.5
   cameraPreviewImage: {fileID: 1886403928}
   markerSize: 0.05
   gridSize: 0.045
   marginSize: 0.009
   showDebugInfo: 1
-  smoothingSpeed: 15
+  smoothingSpeed: 10
   verboseLogs: 0
   cameraMount: {fileID: 1724445721}
 --- !u!20 &1721389045 stripped

@@ -32,6 +32,15 @@ public class TaskManager : MonoBehaviour
     private float deletionTimer = 0f;
     private bool countingDown = false;
 
+    // Becomes true once all 3 node cards have been seen together.
+    // After that, a node leaving the view does not restart the activity.
+    private bool allNodesPlaced = false;
+
+    // Each starting link is remembered once made, so looking away
+    // from a finished link does not undo the student's progress.
+    private bool link10Made = false;   // tail_10 -> head_20
+    private bool link20Made = false;   // tail_20 -> head_30
+
     // How close a tail and head need to be (in Unity units) to count
     // as "connected". Found this number by testing on the tablet.
     private float connectionThreshold = 0.15f;
@@ -108,9 +117,10 @@ public class TaskManager : MonoBehaviour
         }
 
         int visibleNodes = CountVisible(spawnedNodes);
+        if (visibleNodes == 3) allNodesPlaced = true;
 
         // Not all 3 node cards are on the table yet — keep waiting.
-        if (visibleNodes < 3)
+        if (!allNodesPlaced)
         {
             currentState = TaskState.PlacingNodes;
             instructionText.text = "Place all 3 node cards on the table\n"
@@ -118,6 +128,9 @@ public class TaskManager : MonoBehaviour
             UpdateNodeColors();
             return;
         }
+
+        if (IsTailCorrectlyConnected("tail_10", "head_20")) link10Made = true;
+        if (IsTailCorrectlyConnected("tail_20", "head_30")) link20Made = true;
 
         // This is the actual "delete the node" moment — the student
         // moved tail_10 onto head_30, skipping node_20 entirely. We
@@ -145,7 +158,7 @@ public class TaskManager : MonoBehaviour
         // Both starting connections are made — let the student know
         // the list is built correctly before asking them to delete
         // anything.
-        if (IsLinkageCorrect(correctBefore))
+        if (link10Made && link20Made)
         {
             currentState = TaskState.ShowingStartList;
             instructionText.text = "The list is: 10 -> 20 -> 30\nTask: Remove node 20\nMove tail_10 to head_30 to redirect the pointer";
@@ -156,8 +169,10 @@ public class TaskManager : MonoBehaviour
         // Only one of the two connections is made so far — tell the
         // student exactly which one is still missing instead of
         // repeating the full instructions.
-        bool tail10Connected = IsTailCorrectlyConnected("tail_10", "head_20");
-        bool tail20Connected = IsTailCorrectlyConnected("tail_20", "head_30");
+        //bool tail10Connected = IsTailCorrectlyConnected("tail_10", "head_20");
+        //bool tail20Connected = IsTailCorrectlyConnected("tail_20", "head_30");
+        bool tail10Connected = link10Made;
+        bool tail20Connected = link20Made;
 
         if (tail10Connected && !tail20Connected)
         {
